@@ -1,14 +1,18 @@
 package com.epiis.mantenimiento_computadoras.dto.request;
+import jakarta.validation.constraints.*;
 
 public class DetalleSolicitudRequestDTO {
 
-    private Long idSolicitud;
-    private Long idServicio;
-    private Integer cantidad;
+	@NotNull(message = "Debe indicar la solicitud")
+	private Long idSolicitud;
 
-    public DetalleSolicitudRequestDTO() {
-    }
+	@NotNull(message = "Debe indicar el servicio")
+	private Long idServicio;
 
+	@NotNull(message = "Debe indicar la cantidad")
+	@Min(value = 1, message = "La cantidad debe ser mayor que cero")
+	private Integer cantidad;
+	
     public Long getIdSolicitud() {
         return idSolicitud;
     }

@@ -8,9 +8,8 @@ import com.epiis.mantenimiento_computadoras.service.DetalleSolicitudService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import jakarta.validation.Valid;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/detalles-solicitud")
@@ -33,7 +32,7 @@ public class DetalleSolicitudController {
                 detalleSolicitudService.listarPorSolicitud(idSolicitud)
                         .stream()
                         .map(this::convertirDTO)
-                        .collect(Collectors.toList());
+                        .toList();
 
         return ResponseEntity.ok(respuesta);
     }
@@ -41,7 +40,7 @@ public class DetalleSolicitudController {
     // Agregar un servicio a una solicitud
     @PostMapping
     public ResponseEntity<DetalleSolicitudResponseDTO> agregarServicio(
-            @RequestBody DetalleSolicitudRequestDTO dto) {
+           @Valid @RequestBody DetalleSolicitudRequestDTO dto) {
 
         DetalleSolicitud detalle =
                 detalleSolicitudService.agregarServicio(
