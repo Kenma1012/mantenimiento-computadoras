@@ -96,7 +96,7 @@ public class ClienteController {
     
     @PutMapping("/mi-perfil/facturacion")
     public ResponseEntity<ClienteResponseDTO> actualizarDatosFacturacion(
-            @RequestBody ClienteFacturacionRequestDTO dto,
+            @Valid @RequestBody ClienteFacturacionRequestDTO dto,
             Authentication authentication) {
 
         Cliente actualizado = clienteService.actualizarDatosFacturacion(
