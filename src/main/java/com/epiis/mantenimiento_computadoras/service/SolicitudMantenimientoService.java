@@ -1,5 +1,7 @@
 package com.epiis.mantenimiento_computadoras.service;
 
+import java.time.ZoneId;
+import com.epiis.mantenimiento_computadoras.exception.NegocioException;
 import com.epiis.mantenimiento_computadoras.entity.Equipo;
 import com.epiis.mantenimiento_computadoras.entity.SolicitudMantenimiento;
 import com.epiis.mantenimiento_computadoras.repository.SolicitudMantenimientoRepository;
@@ -47,7 +49,7 @@ public class SolicitudMantenimientoService {
 
     public SolicitudMantenimiento buscarPorId(Long id) {
         return solicitudRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Solicitud no encontrada"));
+                .orElseThrow(() -> new NegocioException("Solicitud no encontrada"));
     }
 
     public List<SolicitudMantenimiento> listarPorEstado(String estado) {
@@ -68,13 +70,13 @@ public class SolicitudMantenimientoService {
 
         if (solicitud.getEquipo() == null ||
                 solicitud.getEquipo().getIdEquipo() == null) {
-            throw new RuntimeException("Debe especificar un equipo");
+            throw new NegocioException("Debe especificar un equipo");
         }
 
         Long idEquipo = solicitud.getEquipo().getIdEquipo();
 
         solicitud.setEquipo(equipoRepository.findById(idEquipo)
-                .orElseThrow(() -> new RuntimeException("Equipo no encontrado")));
+                .orElseThrow(() -> new NegocioException("Equipo no encontrado")));
 
         return solicitudRepository.save(solicitud);
     }
@@ -85,13 +87,13 @@ public class SolicitudMantenimientoService {
 
         if (solicitud.getEquipo() == null ||
                 solicitud.getEquipo().getIdEquipo() == null) {
-            throw new RuntimeException("Debe especificar un equipo");
+            throw new NegocioException("Debe especificar un equipo");
         }
 
         Long idEquipo = solicitud.getEquipo().getIdEquipo();
 
         Equipo equipo = equipoRepository.findById(idEquipo)
-                .orElseThrow(() -> new RuntimeException("Equipo no encontrado"));
+                .orElseThrow(() -> new NegocioException("Equipo no encontrado"));
 
         if (!equipo.getCliente().getIdCliente().equals(idCliente)) {
             throw new ResponseStatusException(
@@ -109,18 +111,29 @@ public class SolicitudMantenimientoService {
 
         SolicitudMantenimiento solicitud = buscarPorId(idSolicitud);
 
-        // NUEVO: no tiene sentido reasignar una solicitud ya cerrada
-        if ("FINALIZADO".equalsIgnoreCase(solicitud.getEstado())
-                || "CANCELADO".equalsIgnoreCase(solicitud.getEstado())) {
-            throw new RuntimeException(
-                    "No se puede asignar un técnico a una solicitud finalizada o cancelada");
+        // Solo se asigna (o reasigna) antes de que el trabajo comience
+        String estado = solicitud.getEstado();
+        if (!"PENDIENTE".equalsIgnoreCase(estado)
+                && !"ASIGNADO".equalsIgnoreCase(estado)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Solo se puede asignar un técnico a solicitudes pendientes o ya asignadas");
         }
 
-        solicitud.setTecnico(tecnicoRepository.findById(idTecnico)
-                .orElseThrow(() -> new RuntimeException("Técnico no encontrado")));
+        Tecnico tecnico = tecnicoRepository.findById(idTecnico)
+                .orElseThrow(() -> new NegocioException("Técnico no encontrado"));
 
+        // El técnico debe tener su usuario activo
+        if (tecnico.getUsuario() != null
+                && Boolean.FALSE.equals(tecnico.getUsuario().getActivo())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "El técnico seleccionado está desactivado");
+        }
+
+        solicitud.setTecnico(tecnico);
         solicitud.setEstado("ASIGNADO");
-        solicitud.setFechaAsignacion(LocalDateTime.now());
+        solicitud.setFechaAsignacion(LocalDateTime.now(ZoneId.systemDefault()));
 
         return solicitudRepository.save(solicitud);
     }
@@ -231,7 +244,7 @@ public class SolicitudMantenimientoService {
         }
 
         solicitud.setEstado("FINALIZADO");
-        solicitud.setFechaFinalizacion(LocalDateTime.now());
+        solicitud.setFechaFinalizacion(LocalDateTime.now(ZoneId.systemDefault()));
 
         return solicitudRepository.save(solicitud);
     }
