@@ -9,8 +9,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/servicios")
@@ -31,7 +31,7 @@ public class ServicioController {
                 .stream()
                 .map(this::convertirDTO)
 
-                .collect(Collectors.toList());
+                .toList();
 
         return ResponseEntity.ok(respuesta);
     }
@@ -43,7 +43,7 @@ public class ServicioController {
         List<ServicioResponseDTO> respuesta = servicioService.listarActivos()
                 .stream()
                 .map(this::convertirDTO)
-                .collect(Collectors.toList());
+                .toList();
 
         return ResponseEntity.ok(respuesta);
     }
@@ -68,7 +68,7 @@ public class ServicioController {
                 servicioService.buscarPorNombre(nombre)
                         .stream()
                         .map(this::convertirDTO)
-                        .collect(Collectors.toList());
+                        .toList();
 
         return ResponseEntity.ok(respuesta);
     }
@@ -84,7 +84,7 @@ public class ServicioController {
         servicio.setDescripcion(dto.getDescripcion());
         servicio.setPrecio(dto.getPrecio());
         servicio.setActivo(
-                dto.getActivo() != null ? dto.getActivo() : true
+                dto.getActivo() == null || dto.getActivo()
         );
 
         Servicio guardado = servicioService.guardar(servicio);
@@ -96,7 +96,7 @@ public class ServicioController {
     @PutMapping("/{id}")
     public ResponseEntity<ServicioResponseDTO> actualizar(
             @PathVariable Long id,
-            @RequestBody ServicioRequestDTO dto) {
+            @Valid @RequestBody ServicioRequestDTO dto) {
 
         Servicio datos = new Servicio();
 
