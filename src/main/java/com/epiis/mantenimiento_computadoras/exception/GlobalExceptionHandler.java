@@ -15,13 +15,15 @@ import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Traduce las excepciones del backend a respuestas JSON con un mensaje claro:
- *     { "mensaje": "texto que puede mostrar el frontend" }
+ *     { CLAVE_MENSAJE: "texto que puede mostrar el frontend" }
  *
- * Sin esta clase, cualquier "throw new RuntimeException(...)" de los
+ * Sin esta clase, cualquier "throw new NegocioException(...)" de los
  * servicios terminaba como un error 500 sin información útil.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final String CLAVE_MENSAJE = "mensaje";
 
     private static final Logger log =
             LoggerFactory.getLogger(GlobalExceptionHandler.class);
@@ -36,7 +38,7 @@ public class GlobalExceptionHandler {
                 .findFirst()
                 .orElse("Los datos enviados no son válidos");
 
-        return ResponseEntity.badRequest().body(Map.of("mensaje", mensaje));
+        return ResponseEntity.badRequest().body(Map.of(CLAVE_MENSAJE, mensaje));
     }
 
     // JSON mal formado o con tipos incorrectos
@@ -45,7 +47,7 @@ public class GlobalExceptionHandler {
             HttpMessageNotReadableException ex) {
 
         return ResponseEntity.badRequest()
-                .body(Map.of("mensaje", "El cuerpo de la petición no es válido"));
+                .body(Map.of(CLAVE_MENSAJE, "El cuerpo de la petición no es válido"));
     }
 
     // Errores con código HTTP propio (409 correo repetido, 403 no es tu equipo...)
@@ -58,7 +60,7 @@ public class GlobalExceptionHandler {
                 : "No se pudo completar la operación";
 
         return ResponseEntity.status(ex.getStatusCode())
-                .body(Map.of("mensaje", mensaje));
+                .body(Map.of(CLAVE_MENSAJE, mensaje));
     }
 
     // Violaciones de la base de datos (duplicados, llaves foráneas)
@@ -69,11 +71,11 @@ public class GlobalExceptionHandler {
         log.warn("Violación de integridad de datos", ex);
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
-                "mensaje",
+                CLAVE_MENSAJE,
                 "No se pudo completar la operación: hay datos duplicados o relacionados"));
     }
 
-    // Reglas de negocio: los "throw new RuntimeException("...")" de los servicios
+    // Reglas de negocio: los "throw new NegocioException("...")" de los servicios
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<Map<String, String>> manejarRuntime(
             RuntimeException ex) {
@@ -83,12 +85,18 @@ public class GlobalExceptionHandler {
         // fallos internos...) no deben revelar detalles al cliente.
         if (ex.getClass() == RuntimeException.class && ex.getMessage() != null) {
             return ResponseEntity.badRequest()
-                    .body(Map.of("mensaje", ex.getMessage()));
+                    .body(Map.of(CLAVE_MENSAJE, ex.getMessage()));
         }
 
         log.error("Error inesperado", ex);
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("mensaje", "Ocurrió un error interno en el servidor"));
+                .body(Map.of(CLAVE_MENSAJE, "Ocurrió un error interno en el servidor"));
     }
+    @ExceptionHandler(NegocioException.class)
+    public ResponseEntity<Map<String, String>> manejarNegocio(NegocioException ex) {
+        return ResponseEntity.badRequest().body(Map.of(CLAVE_MENSAJE, ex.getMessage()));
+    }
+    
+    
 }
