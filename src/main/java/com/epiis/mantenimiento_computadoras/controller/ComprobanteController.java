@@ -12,11 +12,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-
+import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/api/comprobantes")
 @CrossOrigin(origins = "http://localhost:4200")
@@ -41,7 +40,7 @@ public class ComprobanteController {
                 comprobanteService.listarTodos()
                         .stream()
                         .map(this::convertirDTO)
-                        .collect(Collectors.toList());
+                        .toList();
 
         return ResponseEntity.ok(respuesta);
     }
@@ -67,7 +66,7 @@ public class ComprobanteController {
                 comprobanteService.listarPorCliente(idCliente)
                         .stream()
                         .map(this::convertirDTO)
-                        .collect(Collectors.toList());
+                        .toList();
 
         return ResponseEntity.ok(respuesta);
     }
@@ -76,7 +75,7 @@ public class ComprobanteController {
     @PostMapping("/emitir/{idSolicitud}")
     public ResponseEntity<ComprobanteResponseDTO> emitir(
             @PathVariable Long idSolicitud,
-            @RequestBody ComprobanteRequestDTO dto) {
+            @Valid @RequestBody ComprobanteRequestDTO dto) {
 
         Comprobante comprobante = comprobanteService.emitir(
                 idSolicitud,
@@ -155,7 +154,7 @@ public class ComprobanteController {
                         authentication.getName())
                         .stream()
                         .map(this::convertirDTO)
-                        .collect(Collectors.toList());
+                        .toList();
 
         return ResponseEntity.ok(respuesta);
     }
