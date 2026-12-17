@@ -88,6 +88,12 @@ public class SecurityConfig {
 
                     // CORS
                     .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                    .requestMatchers(HttpMethod.GET,
+                            "/", "/index.html", "/favicon.ico", "/*.js", "/*.css",
+                            "/login", "/dashboard", "/cliente", "/tecnico",
+                            "/solicitudes", "/solicitudes/*/facturacion",
+                            "/tecnicos", "/clientes", "/equipos", "/servicios"
+                    ).permitAll()
 
                     // AUTENTICACIÓN PÚBLICA
                     .requestMatchers(
