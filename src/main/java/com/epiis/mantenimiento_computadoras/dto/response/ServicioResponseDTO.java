@@ -10,9 +10,6 @@ public class ServicioResponseDTO {
     private BigDecimal precio;
     private Boolean activo;
 
-    public ServicioResponseDTO() {
-    }
-
     public Long getIdServicio() {
         return idServicio;
     }

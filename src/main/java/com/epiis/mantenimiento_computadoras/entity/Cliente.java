@@ -32,9 +32,6 @@ public class Cliente {
     @Column(name = "razon_social", length = 150)
     private String razonSocial;
 
-    public Cliente() {
-    }
-
     public Long getIdCliente() {
         return idCliente;
     }

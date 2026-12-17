@@ -12,9 +12,6 @@ public class DetalleComprobanteResponseDTO {
     private BigDecimal precioUnitario;
     private BigDecimal subtotal;
 
-    public DetalleComprobanteResponseDTO() {
-    }
-
     public Long getIdDetalleComprobante() {
         return idDetalleComprobante;
     }

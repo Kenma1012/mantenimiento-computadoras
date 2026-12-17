@@ -13,9 +13,6 @@ public class DetalleSolicitudResponseDTO {
     private BigDecimal precioUnitario;
     private BigDecimal subtotal;
 
-    public DetalleSolicitudResponseDTO() {
-    }
-
     public Long getIdDetalleSolicitud() {
         return idDetalleSolicitud;
     }

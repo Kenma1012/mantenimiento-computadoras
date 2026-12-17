@@ -42,9 +42,6 @@ public class SolicitudMantenimiento {
     @Column(name = "fecha_finalizacion")
     private LocalDateTime fechaFinalizacion;
 
-    public SolicitudMantenimiento() {
-    }
-
     public Long getIdSolicitud() {
         return idSolicitud;
     }

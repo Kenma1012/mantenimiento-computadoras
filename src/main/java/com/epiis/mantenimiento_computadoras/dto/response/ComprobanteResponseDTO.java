@@ -26,9 +26,6 @@ public class ComprobanteResponseDTO {
     private LocalDateTime fechaEmision;
     private String estado;
 
-    public ComprobanteResponseDTO() {
-    }
-
     public Long getIdComprobante() {
         return idComprobante;
     }

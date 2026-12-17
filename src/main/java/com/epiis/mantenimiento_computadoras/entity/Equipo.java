@@ -29,9 +29,6 @@ public class Equipo {
     @Column(name = "numero_serie", unique = true, length = 100)
     private String numeroSerie;
 
-    public Equipo() {
-    }
-
     public Long getIdEquipo() {
         return idEquipo;
     }

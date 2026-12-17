@@ -25,9 +25,6 @@ public class Servicio {
     @Column(nullable = false)
     private Boolean activo = true;
 
-    public Servicio() {
-    }
-
     public Long getIdServicio() {
         return idServicio;
     }

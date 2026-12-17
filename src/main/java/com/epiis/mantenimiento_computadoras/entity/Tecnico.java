@@ -19,9 +19,6 @@ public class Tecnico {
     @Column(name = "especialidad", length = 100)
     private String especialidad;
 
-    public Tecnico() {
-    }
-
     public Long getIdTecnico() {
         return idTecnico;
     }

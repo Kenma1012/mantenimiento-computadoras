@@ -18,9 +18,6 @@ public class CategoriaEquipo {
     @Column(name = "descripcion", length = 200)
     private String descripcion;
 
-    public CategoriaEquipo() {
-    }
-
     public Long getIdCategoria() {
         return idCategoria;
     }

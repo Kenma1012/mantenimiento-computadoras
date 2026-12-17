@@ -33,9 +33,6 @@ public class RegistroMantenimiento {
     @Column(name = "fecha_registro", insertable = false, updatable = false)
     private LocalDateTime fechaRegistro;
 
-    public RegistroMantenimiento() {
-    }
-
     public Long getIdRegistro() {
         return idRegistro;
     }

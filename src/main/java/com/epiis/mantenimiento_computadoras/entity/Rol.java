@@ -15,9 +15,6 @@ public class Rol {
     @Column(name = "nombre", nullable = false, unique = true, length = 30)
     private String nombre;
 
-    public Rol() {
-    }
-
     public Long getIdRol() {
         return idRol;
     }

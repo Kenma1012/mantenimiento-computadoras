@@ -65,9 +65,6 @@ public class Comprobante {
     @Column(nullable = false, length = 20)
     private String estado = "EMITIDO";
 
-    public Comprobante() {
-    }
-
     public Long getIdComprobante() {
         return idComprobante;
     }

@@ -38,9 +38,6 @@ public class Usuario {
     @Column(name = "fecha_actualizacion", insertable = false, updatable = false)
     private LocalDateTime fechaActualizacion;
 
-    public Usuario() {
-    }
-
     public Long getIdUsuario() {
         return idUsuario;
     }

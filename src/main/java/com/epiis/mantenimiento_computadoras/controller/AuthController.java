@@ -1,3 +1,4 @@
+
 package com.epiis.mantenimiento_computadoras.controller;
 
 import java.util.Map;
@@ -8,13 +9,12 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.*;
 
 import com.epiis.mantenimiento_computadoras.dto.request.LoginRequestDTO;
+import com.epiis.mantenimiento_computadoras.dto.request.RegistroRequestDTO;
 import com.epiis.mantenimiento_computadoras.dto.response.AuthResponseDTO;
+import com.epiis.mantenimiento_computadoras.dto.response.UsuarioResponseDTO;
 import com.epiis.mantenimiento_computadoras.service.AuthService;
 
 import jakarta.validation.Valid;
-
-import com.epiis.mantenimiento_computadoras.dto.request.RegistroRequestDTO;
-import com.epiis.mantenimiento_computadoras.dto.response.UsuarioResponseDTO;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -27,7 +27,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> iniciarSesion(
+    public ResponseEntity<Object> iniciarSesion(
             @Valid @RequestBody LoginRequestDTO dto) {
 
         try {
@@ -42,8 +42,8 @@ public class AuthController {
                     ));
         }
     }
-    
- // Registrar cliente
+
+    // Registrar cliente
     @PostMapping("/registro")
     public ResponseEntity<UsuarioResponseDTO> registrarCliente(
             @Valid @RequestBody RegistroRequestDTO dto) {
