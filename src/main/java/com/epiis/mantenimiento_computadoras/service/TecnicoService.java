@@ -1,5 +1,6 @@
 package com.epiis.mantenimiento_computadoras.service;
 
+import com.epiis.mantenimiento_computadoras.exception.NegocioException;
 import com.epiis.mantenimiento_computadoras.dto.request.TecnicoCrearRequestDTO;
 import com.epiis.mantenimiento_computadoras.entity.Rol;
 import com.epiis.mantenimiento_computadoras.entity.Tecnico;
@@ -40,7 +41,7 @@ public class TecnicoService {
 
     public Tecnico buscarPorId(Long id) {
         return tecnicoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Técnico no encontrado"));
+                .orElseThrow(() -> new NegocioException("Técnico no encontrado"));
     }
 
     public Tecnico guardar(Tecnico tecnico) {

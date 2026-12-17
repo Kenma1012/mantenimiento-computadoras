@@ -1,5 +1,6 @@
 package com.epiis.mantenimiento_computadoras.service;
 
+import com.epiis.mantenimiento_computadoras.exception.NegocioException;
 import com.epiis.mantenimiento_computadoras.entity.Servicio;
 import com.epiis.mantenimiento_computadoras.repository.ServicioRepository;
 import org.springframework.http.HttpStatus;
@@ -29,7 +30,7 @@ public class ServicioService {
     public Servicio buscarPorId(Long id) {
         return servicioRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Servicio no encontrado"));
+                        new NegocioException("Servicio no encontrado"));
 
     }
 

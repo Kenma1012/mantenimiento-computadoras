@@ -1,6 +1,7 @@
 
 package com.epiis.mantenimiento_computadoras.service;
 
+import com.epiis.mantenimiento_computadoras.exception.NegocioException;
 import com.epiis.mantenimiento_computadoras.entity.DetalleSolicitud;
 import com.epiis.mantenimiento_computadoras.entity.Servicio;
 import com.epiis.mantenimiento_computadoras.entity.SolicitudMantenimiento;
@@ -43,7 +44,7 @@ public class DetalleSolicitudService {
     public List<DetalleSolicitud> listarPorSolicitud(Long idSolicitud) {
 
         if (!solicitudRepository.existsById(idSolicitud)) {
-            throw new RuntimeException("Solicitud no encontrada");
+            throw new NegocioException("Solicitud no encontrada");
         }
 
         return detalleSolicitudRepository
@@ -59,31 +60,31 @@ public class DetalleSolicitudService {
         SolicitudMantenimiento solicitud = solicitudRepository
                 .findById(idSolicitud)
                 .orElseThrow(() ->
-                        new RuntimeException("Solicitud no encontrada"));
+                        new NegocioException("Solicitud no encontrada"));
 
         Servicio servicio = servicioRepository
                 .findById(idServicio)
                 .orElseThrow(() ->
-                        new RuntimeException("Servicio no encontrado"));
+                        new NegocioException("Servicio no encontrado"));
 
         if (comprobanteRepository
                 .existsBySolicitud_IdSolicitudAndEstado(idSolicitud, "EMITIDO")) {
-            throw new RuntimeException(
+            throw new NegocioException(
                     "No se pueden modificar los servicios: la solicitud tiene un comprobante vigente");
         }
 
         if ("CANCELADO".equalsIgnoreCase(solicitud.getEstado())) {
-            throw new RuntimeException(
+            throw new NegocioException(
                     "No se pueden agregar servicios a una solicitud cancelada");
         }
 
         if (cantidad == null || cantidad <= 0) {
-            throw new RuntimeException(
+            throw new NegocioException(
                     "La cantidad debe ser mayor que cero");
         }
 
         if (!Boolean.TRUE.equals(servicio.getActivo())) {
-            throw new RuntimeException("El servicio no está activo");
+            throw new NegocioException("El servicio no está activo");
         }
 
         BigDecimal precioUnitario = servicio.getPrecio();
@@ -110,19 +111,19 @@ public class DetalleSolicitudService {
         DetalleSolicitud detalle = detalleSolicitudRepository
                 .findById(idDetalle)
                 .orElseThrow(() ->
-                        new RuntimeException("Detalle no encontrado"));
+                        new NegocioException("Detalle no encontrado"));
 
         Long idSolicitud = detalle.getSolicitud().getIdSolicitud();
 
         if (comprobanteRepository
                 .existsBySolicitud_IdSolicitudAndEstado(idSolicitud, "EMITIDO")) {
-            throw new RuntimeException(
+            throw new NegocioException(
                     "No se puede eliminar un detalle de una solicitud con comprobante vigente");
         }
 
         if (!detalleComprobanteRepository
                 .findByDetalleSolicitud_IdDetalleSolicitud(idDetalle).isEmpty()) {
-            throw new RuntimeException(
+            throw new NegocioException(
                     "Este servicio figura en un comprobante anulado y se conserva como historial");
         }
 

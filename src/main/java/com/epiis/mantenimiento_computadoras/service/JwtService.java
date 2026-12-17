@@ -1,6 +1,6 @@
 package com.epiis.mantenimiento_computadoras.service;
 
-import java.util.Date;
+import java.time.Instant;
 
 import javax.crypto.SecretKey;
 
@@ -29,16 +29,15 @@ public class JwtService {
     // Generar token JWT
     public String generarToken(String correo, String rol) {
 
-        Date fechaActual = new Date();
-        Date fechaExpiracion = new Date(
-                fechaActual.getTime() + expirationMs
-        );
+        Instant ahora = Instant.now();
+        Instant expiracion = ahora.plusMillis(expirationMs);
 
+        // JWT define iat y exp como segundos desde 1970 (epoch)
         return Jwts.builder()
                 .subject(correo)
                 .claim("rol", rol)
-                .issuedAt(fechaActual)
-                .expiration(fechaExpiracion)
+                .claim("iat", ahora.getEpochSecond())
+                .claim("exp", expiracion.getEpochSecond())
                 .signWith(secretKey)
                 .compact();
     }

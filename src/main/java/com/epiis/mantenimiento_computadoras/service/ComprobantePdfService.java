@@ -1,5 +1,6 @@
 package com.epiis.mantenimiento_computadoras.service;
 
+import com.epiis.mantenimiento_computadoras.exception.NegocioException;
 import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
@@ -41,7 +42,7 @@ public class ComprobantePdfService {
 
         Comprobante comprobante = comprobanteRepository.findById(idComprobante)
                 .orElseThrow(() ->
-                        new RuntimeException("No existe el comprobante"));
+                        new NegocioException("No existe el comprobante"));
 
         List<DetalleComprobante> detalles =
                 detalleRepository.findByComprobante_IdComprobante(idComprobante);
@@ -147,7 +148,7 @@ public class ComprobantePdfService {
             return salida.toByteArray();
 
         } catch (Exception e) {
-            throw new RuntimeException(
+            throw new NegocioException(
                     "Error al generar el PDF del comprobante", e);
         }
     }

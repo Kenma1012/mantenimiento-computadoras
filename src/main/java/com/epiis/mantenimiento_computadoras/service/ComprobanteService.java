@@ -1,5 +1,7 @@
 package com.epiis.mantenimiento_computadoras.service;
 
+import java.time.ZoneId;
+import com.epiis.mantenimiento_computadoras.exception.NegocioException;
 import com.epiis.mantenimiento_computadoras.entity.*;
 import com.epiis.mantenimiento_computadoras.repository.*;
 import org.springframework.http.HttpStatus;
@@ -46,7 +48,7 @@ public class ComprobanteService {
     public Comprobante buscarPorId(Long id) {
         return comprobanteRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Comprobante no encontrado"));
+                        new NegocioException("Comprobante no encontrado"));
     }
     
     @Transactional(readOnly = true)
@@ -81,7 +83,7 @@ public class ComprobanteService {
 
         Cliente cliente = clienteRepository.findByUsuario_Correo(correo)
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new NegocioException(
                                 "No existe un cliente asociado a este usuario"));
 
         return comprobanteRepository.findByCliente_IdCliente(
@@ -96,66 +98,36 @@ public class ComprobanteService {
         SolicitudMantenimiento solicitud = solicitudRepository
                 .findById(idSolicitud)
                 .orElseThrow(() ->
-                        new RuntimeException("Solicitud no encontrada"));
+                        new NegocioException("Solicitud no encontrada"));
 
         if (!"FINALIZADO".equalsIgnoreCase(solicitud.getEstado())) {
-            throw new RuntimeException(
+            throw new NegocioException(
                     "Solo se pueden emitir comprobantes de solicitudes finalizadas");
         }
 
         if (comprobanteRepository
                 .existsBySolicitud_IdSolicitudAndEstado(idSolicitud, "EMITIDO")) {
-            throw new RuntimeException(
+            throw new NegocioException(
                     "Esta solicitud ya tiene un comprobante vigente. Anúlalo antes de emitir otro");
         }
 
-        if (tipoComprobante == null) {
-            throw new RuntimeException("Debe indicar el tipo de comprobante");
-        }
-
+        String serie = resolverSerie(tipoComprobante);
         String tipo = tipoComprobante.trim().toUpperCase();
-
-        String serie;
-
-        if ("BOLETA".equals(tipo)) {
-            serie = "B001";
-        } else if ("FACTURA".equals(tipo)) {
-            serie = "F001";
-        } else {
-            throw new RuntimeException(
-                    "El tipo debe ser BOLETA o FACTURA");
-        }
 
         Cliente cliente = clienteRepository
                 .findById(solicitud.getEquipo().getCliente().getIdCliente())
                 .orElseThrow(() ->
-                        new RuntimeException("Cliente no encontrado"));
+                        new NegocioException("Cliente no encontrado"));
 
         if ("FACTURA".equals(tipo)) {
-
-            if (!"RUC".equalsIgnoreCase(cliente.getTipoDocumento())) {
-                throw new RuntimeException(
-                        "Para emitir una factura el cliente debe tener RUC");
-            }
-
-            if (cliente.getNumeroDocumento() == null ||
-                    !cliente.getNumeroDocumento().matches("\\d{11}")) {
-                throw new RuntimeException(
-                        "El RUC debe contener 11 dígitos");
-            }
-
-            if (cliente.getRazonSocial() == null ||
-                    cliente.getRazonSocial().isBlank()) {
-                throw new RuntimeException(
-                        "Debe registrar la razón social del cliente");
-            }
+            validarDatosFactura(cliente);
         }
 
         List<DetalleSolicitud> detalles = detalleSolicitudRepository
                 .findBySolicitud_IdSolicitud(idSolicitud);
 
         if (detalles.isEmpty()) {
-            throw new RuntimeException(
+            throw new NegocioException(
                     "La solicitud no tiene servicios registrados");
         }
 
@@ -194,7 +166,7 @@ public class ComprobanteService {
         comprobante.setIgv(igv);
         comprobante.setTotal(total);
 
-        comprobante.setFechaEmision(LocalDateTime.now());
+        comprobante.setFechaEmision(LocalDateTime.now(ZoneId.systemDefault()));
         comprobante.setEstado("EMITIDO");
         
         String nombreCliente = cliente.getRazonSocial();
@@ -236,12 +208,36 @@ public class ComprobanteService {
         Comprobante comprobante = buscarPorId(id);
 
         if ("ANULADO".equalsIgnoreCase(comprobante.getEstado())) {
-            throw new RuntimeException(
+            throw new NegocioException(
                     "El comprobante ya se encuentra anulado");
         }
 
         comprobante.setEstado("ANULADO");
 
         return comprobanteRepository.save(comprobante);
+    }
+
+    private String resolverSerie(String tipoComprobante) {
+        if (tipoComprobante == null) {
+            throw new NegocioException("Debe indicar el tipo de comprobante");
+        }
+        return switch (tipoComprobante.trim().toUpperCase()) {
+            case "BOLETA" -> "B001";
+            case "FACTURA" -> "F001";
+            default -> throw new NegocioException("El tipo debe ser BOLETA o FACTURA");
+        };
+    }
+
+    private void validarDatosFactura(Cliente cliente) {
+        if (!"RUC".equalsIgnoreCase(cliente.getTipoDocumento())) {
+            throw new NegocioException("Para emitir una factura el cliente debe tener RUC");
+        }
+        if (cliente.getNumeroDocumento() == null
+                || !cliente.getNumeroDocumento().matches("\\d{11}")) {
+            throw new NegocioException("El RUC debe contener 11 dígitos");
+        }
+        if (cliente.getRazonSocial() == null || cliente.getRazonSocial().isBlank()) {
+            throw new NegocioException("Debe registrar la razón social del cliente");
+        }
     }
 }

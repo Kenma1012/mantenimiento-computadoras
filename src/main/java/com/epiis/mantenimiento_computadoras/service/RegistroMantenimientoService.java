@@ -1,5 +1,6 @@
 package com.epiis.mantenimiento_computadoras.service;
 
+import com.epiis.mantenimiento_computadoras.exception.NegocioException;
 import com.epiis.mantenimiento_computadoras.entity.RegistroMantenimiento;
 import com.epiis.mantenimiento_computadoras.repository.RegistroMantenimientoRepository;
 import com.epiis.mantenimiento_computadoras.repository.SolicitudMantenimientoRepository;
@@ -35,7 +36,7 @@ public class RegistroMantenimientoService {
 
     public RegistroMantenimiento buscarPorId(Long id) {
         return registroRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Registro no encontrado"));
+                .orElseThrow(() -> new NegocioException("Registro no encontrado"));
     }
 
     public List<RegistroMantenimiento> listarPorSolicitud(Long idSolicitud) {
@@ -50,22 +51,22 @@ public class RegistroMantenimientoService {
 
         if (registro.getSolicitud() == null ||
                 registro.getSolicitud().getIdSolicitud() == null) {
-            throw new RuntimeException("Debe especificar una solicitud");
+            throw new NegocioException("Debe especificar una solicitud");
         }
 
         if (registro.getTecnico() == null ||
                 registro.getTecnico().getIdTecnico() == null) {
-            throw new RuntimeException("Debe especificar un técnico");
+            throw new NegocioException("Debe especificar un técnico");
         }
 
         Long idSolicitud = registro.getSolicitud().getIdSolicitud();
         Long idTecnico = registro.getTecnico().getIdTecnico();
 
         registro.setSolicitud(solicitudRepository.findById(idSolicitud)
-                .orElseThrow(() -> new RuntimeException("Solicitud no encontrada")));
+                .orElseThrow(() -> new NegocioException("Solicitud no encontrada")));
 
         registro.setTecnico(tecnicoRepository.findById(idTecnico)
-                .orElseThrow(() -> new RuntimeException("Técnico no encontrado")));
+                .orElseThrow(() -> new NegocioException("Técnico no encontrado")));
 
         return registroRepository.save(registro);
     }

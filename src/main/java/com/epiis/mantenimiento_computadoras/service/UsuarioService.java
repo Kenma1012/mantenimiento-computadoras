@@ -1,5 +1,6 @@
 package com.epiis.mantenimiento_computadoras.service;
 
+import com.epiis.mantenimiento_computadoras.exception.NegocioException;
 import com.epiis.mantenimiento_computadoras.entity.Usuario;
 import com.epiis.mantenimiento_computadoras.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
@@ -22,12 +23,12 @@ public class UsuarioService {
 
     public Usuario buscarPorId(Long id) {
         return usuarioRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(() -> new NegocioException("Usuario no encontrado"));
     }
 
     public Usuario buscarPorCorreo(String correo) {
         return usuarioRepository.findByCorreo(correo)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(() -> new NegocioException("Usuario no encontrado"));
     }
 
     // Devuelve Optional (no lanza excepción si el correo no existe)

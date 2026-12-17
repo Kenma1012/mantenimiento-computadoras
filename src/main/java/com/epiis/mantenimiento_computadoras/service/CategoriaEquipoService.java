@@ -1,6 +1,7 @@
 
 package com.epiis.mantenimiento_computadoras.service;
 
+import com.epiis.mantenimiento_computadoras.exception.NegocioException;
 import com.epiis.mantenimiento_computadoras.entity.CategoriaEquipo;
 import com.epiis.mantenimiento_computadoras.repository.CategoriaEquipoRepository;
 import org.springframework.stereotype.Service;
@@ -22,7 +23,7 @@ public class CategoriaEquipoService {
 
     public CategoriaEquipo buscarPorId(Long id) {
         return categoriaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Categoría no encontrada"));
+                .orElseThrow(() -> new NegocioException("Categoría no encontrada"));
     }
 
     public CategoriaEquipo guardar(CategoriaEquipo categoria) {

@@ -1,6 +1,7 @@
 
 package com.epiis.mantenimiento_computadoras.service;
 
+import com.epiis.mantenimiento_computadoras.exception.NegocioException;
 import com.epiis.mantenimiento_computadoras.entity.Cliente;
 import com.epiis.mantenimiento_computadoras.repository.ClienteRepository;
 
@@ -23,18 +24,18 @@ public class ClienteService {
 
     public Cliente buscarPorId(Long id) {
         return clienteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
+                .orElseThrow(() -> new NegocioException("Cliente no encontrado"));
     }
 
     public Cliente buscarPorIdUsuario(Long idUsuario) {
         return clienteRepository.findByUsuario_IdUsuario(idUsuario)
-                .orElseThrow(() -> new RuntimeException(
+                .orElseThrow(() -> new NegocioException(
                         "No existe un cliente asociado a este usuario"));
     }
 
     public Cliente buscarPorCorreoUsuario(String correo) {
         return clienteRepository.findByUsuario_Correo(correo)
-                .orElseThrow(() -> new RuntimeException(
+                .orElseThrow(() -> new NegocioException(
                         "No existe un cliente asociado a este usuario"));
     }
 
@@ -59,14 +60,14 @@ public class ClienteService {
         if (tipoDocumento == null ||
                 (!tipoDocumento.equalsIgnoreCase("DNI")
                 && !tipoDocumento.equalsIgnoreCase("RUC"))) {
-            throw new RuntimeException("El tipo de documento debe ser DNI o RUC");
+            throw new NegocioException("El tipo de documento debe ser DNI o RUC");
         }
 
         if (numeroDocumento == null ||
                 !numeroDocumento.matches(
                         tipoDocumento.equalsIgnoreCase("DNI")
                                 ? "\\d{8}" : "\\d{11}")) {
-            throw new RuntimeException(
+            throw new NegocioException(
                     tipoDocumento.equalsIgnoreCase("DNI")
                             ? "El DNI debe contener 8 dígitos"
                             : "El RUC debe contener 11 dígitos");
@@ -74,7 +75,7 @@ public class ClienteService {
 
         if (tipoDocumento.equalsIgnoreCase("RUC")
                 && (razonSocial == null || razonSocial.isBlank())) {
-            throw new RuntimeException(
+            throw new NegocioException(
                     "La razón social es obligatoria para el RUC");
         }
 
