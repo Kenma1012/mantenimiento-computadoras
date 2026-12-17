@@ -1,3 +1,4 @@
+
 package com.epiis.mantenimiento_computadoras.config;
 
 import java.util.List;
@@ -19,6 +20,13 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    private static final String ROL_ADMIN = "ADMIN";
+    private static final String ROL_CLIENTE = "CLIENTE";
+    private static final String ROL_TECNICO = "TECNICO";
+
+    private static final String API_REGISTROS =
+            "/api/registros-mantenimiento";
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
@@ -55,139 +63,184 @@ public class SecurityConfig {
         return source;
     }
 
+    // CSRF desactivado: la API usa JWT en la cabecera, sin cookies
+    @SuppressWarnings("java:S4502")
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http)
-            throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) {
 
         http
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+
+            // API REST autenticada mediante JWT Bearer y sin sesiones.
+            // CSRF no es necesario mientras no se use autenticación por cookies.
             .csrf(csrf -> csrf.disable())
 
             .sessionManagement(session -> session
                     .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
 
-            // Sin token (o token vencido) responder 401.
-            // Por defecto Spring respondía 403, y el frontend no podía
-            // distinguir "no has iniciado sesión" de "no tienes permiso".
             .exceptionHandling(ex -> ex
                     .authenticationEntryPoint(
                             new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
             )
 
-            // IMPORTANTE: Spring evalúa las reglas EN ORDEN y usa la primera
-            // que coincide. Por eso las reglas específicas van antes
-            // que las generales.
             .authorizeHttpRequests(auth -> auth
 
                     // CORS
                     .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                    // Autenticación pública
+                    // AUTENTICACIÓN PÚBLICA
                     .requestMatchers(
                             "/api/auth/login",
                             "/api/auth/registro"
                     ).permitAll()
 
-                    // Swagger y OpenAPI
+                    // SWAGGER Y OPENAPI
                     .requestMatchers(
                             "/swagger-ui/**",
                             "/swagger-ui.html",
                             "/v3/api-docs/**"
                     ).permitAll()
 
-                    // ---------- USUARIOS: solo ADMIN ----------
-                    .requestMatchers("/api/usuarios", "/api/usuarios/**")
-                    .hasRole("ADMIN")
-
-                    // ---------- CLIENTES ----------
-                    .requestMatchers(HttpMethod.GET, "/api/clientes/mi-perfil")
-                    .hasRole("CLIENTE")
-                    
-                    .requestMatchers(HttpMethod.PUT, "/api/clientes/mi-perfil/facturacion")
-                    .hasRole("CLIENTE")
-                    
-                    .requestMatchers("/api/clientes", "/api/clientes/**")
-                    .hasRole("ADMIN")
-
-                    // ---------- EQUIPOS ----------
-                    .requestMatchers(HttpMethod.GET, "/api/equipos/mis-equipos")
-                    .hasRole("CLIENTE")
-                    .requestMatchers("/api/equipos", "/api/equipos/**")
-                    .hasRole("ADMIN")
-
-                    // ---------- CATEGORÍAS Y SERVICIOS ----------
-                    // Consultar: cualquier usuario con sesión.
-                    // Crear, desactivar o eliminar: solo ADMIN.
-                    .requestMatchers(HttpMethod.GET,
-                            "/api/categorias-equipo", "/api/categorias-equipo/**",
-                            "/api/servicios", "/api/servicios/**")
-                    .authenticated()
+                    // USUARIOS: ADMIN
                     .requestMatchers(
-                            "/api/categorias-equipo", "/api/categorias-equipo/**",
-                            "/api/servicios", "/api/servicios/**")
-                    .hasRole("ADMIN")
+                            "/api/usuarios",
+                            "/api/usuarios/**"
+                    ).hasRole(ROL_ADMIN)
 
-                    // ---------- TÉCNICOS: solo ADMIN ----------
-                    .requestMatchers("/api/tecnicos", "/api/tecnicos/**")
-                    .hasRole("ADMIN")
-                    
-                   
+                    // CLIENTES
+                    .requestMatchers(
+                            HttpMethod.GET,
+                            "/api/clientes/mi-perfil"
+                    ).hasRole(ROL_CLIENTE)
 
-                    // ---------- SOLICITUDES ----------
-                    // Cliente: ver las suyas y crear nuevas
-                    .requestMatchers(HttpMethod.GET, "/api/solicitudes/mis-solicitudes")
-                    .hasRole("CLIENTE")
-                    .requestMatchers(HttpMethod.POST, "/api/solicitudes")
-                    .hasRole("CLIENTE")
-                    // Técnico (se implementa en la Fase 4)
-                    .requestMatchers(HttpMethod.GET, "/api/solicitudes/mis-asignadas")
-                    .hasRole("TECNICO")
-                    .requestMatchers(HttpMethod.PATCH,
+                    .requestMatchers(
+                            HttpMethod.PUT,
+                            "/api/clientes/mi-perfil/facturacion"
+                    ).hasRole(ROL_CLIENTE)
+
+                    .requestMatchers(
+                            "/api/clientes",
+                            "/api/clientes/**"
+                    ).hasRole(ROL_ADMIN)
+
+                    // EQUIPOS
+                    .requestMatchers(
+                            HttpMethod.GET,
+                            "/api/equipos/mis-equipos"
+                    ).hasRole(ROL_CLIENTE)
+
+                    .requestMatchers(
+                            "/api/equipos",
+                            "/api/equipos/**"
+                    ).hasRole(ROL_ADMIN)
+
+                    // CATEGORÍAS Y SERVICIOS
+                    .requestMatchers(
+                            HttpMethod.GET,
+                            "/api/categorias-equipo",
+                            "/api/categorias-equipo/**",
+                            "/api/servicios",
+                            "/api/servicios/**"
+                    ).authenticated()
+
+                    .requestMatchers(
+                            "/api/categorias-equipo",
+                            "/api/categorias-equipo/**",
+                            "/api/servicios",
+                            "/api/servicios/**"
+                    ).hasRole(ROL_ADMIN)
+
+                    // TÉCNICOS
+                    .requestMatchers(
+                            "/api/tecnicos",
+                            "/api/tecnicos/**"
+                    ).hasRole(ROL_ADMIN)
+
+                    // SOLICITUDES
+                    .requestMatchers(
+                            HttpMethod.GET,
+                            "/api/solicitudes/mis-solicitudes"
+                    ).hasRole(ROL_CLIENTE)
+
+                    .requestMatchers(
+                            HttpMethod.POST,
+                            "/api/solicitudes"
+                    ).hasRole(ROL_CLIENTE)
+
+                    .requestMatchers(
+                            HttpMethod.GET,
+                            "/api/solicitudes/mis-asignadas"
+                    ).hasRole(ROL_TECNICO)
+
+                    .requestMatchers(
+                            HttpMethod.PATCH,
                             "/api/solicitudes/*/iniciar",
-                            "/api/solicitudes/*/finalizar")
-                    .hasRole("TECNICO")
-                    // Todo lo demás de solicitudes (listar todas, asignar
-                    // técnico, eliminar...): solo ADMIN
-                    .requestMatchers("/api/solicitudes", "/api/solicitudes/**")
-                    .hasRole("ADMIN")
+                            "/api/solicitudes/*/finalizar"
+                    ).hasRole(ROL_TECNICO)
 
-                    // ---------- SERVICIOS DE UNA SOLICITUD ----------
-                    .requestMatchers("/api/detalles-solicitud", "/api/detalles-solicitud/**")
-                    .hasAnyRole("ADMIN")
+                    .requestMatchers(
+                            "/api/solicitudes",
+                            "/api/solicitudes/**"
+                    ).hasRole(ROL_ADMIN)
 
-                    // ---------- REGISTROS DE MANTENIMIENTO ----------
-                    .requestMatchers(HttpMethod.POST, "/api/registros-mantenimiento")
-                    .hasRole("TECNICO")
-                    .requestMatchers("/api/registros-mantenimiento",
-                            "/api/registros-mantenimiento/**")
-                    .hasAnyRole("ADMIN", "TECNICO")
-                    .requestMatchers(HttpMethod.GET, "/api/registros-mantenimiento")
-                    .hasRole("ADMIN")
+                    // DETALLES DE SOLICITUD
+                    .requestMatchers(
+                            "/api/detalles-solicitud",
+                            "/api/detalles-solicitud/**"
+                    ).hasRole(ROL_ADMIN)
 
-                    // ---------- COMPROBANTES ----------
-                 // ---------- COMPROBANTES ----------
-                    .requestMatchers(HttpMethod.GET, "/api/comprobantes/mis-comprobantes")
-                    .hasRole("CLIENTE")
+                    // REGISTROS DE MANTENIMIENTO
+                    // Consultar todos: ADMIN.
+                    .requestMatchers(
+                            HttpMethod.GET,
+                            API_REGISTROS
+                    ).hasRole(ROL_ADMIN)
 
-                    // El cliente puede ver su comprobante y descargar su PDF.
-                    // El service comprueba que el comprobante sea suyo.
-                    .requestMatchers(HttpMethod.GET, "/api/comprobantes/*/pdf")
-                    .hasAnyRole("ADMIN", "CLIENTE")
-                    .requestMatchers(HttpMethod.GET, "/api/comprobantes/*")
-                    .hasAnyRole("ADMIN", "CLIENTE")
-                    .requestMatchers(HttpMethod.GET, "/api/detalles-comprobantes/comprobante/*")
-                    .hasAnyRole("ADMIN", "CLIENTE")
+                    // Registrar: TECNICO.
+                    .requestMatchers(
+                            HttpMethod.POST,
+                            API_REGISTROS
+                    ).hasRole(ROL_TECNICO)
 
-                    // Todo lo demás de comprobantes: solo ADMIN
-                    .requestMatchers("/api/comprobantes", "/api/comprobantes/**")
-                    .hasRole("ADMIN")
-                    .requestMatchers("/api/detalles-comprobantes",
-                            "/api/detalles-comprobantes/**")
-                    .hasRole("ADMIN")
-                    
+                    // Otras operaciones: ADMIN o TECNICO.
+                    .requestMatchers(
+                            API_REGISTROS,
+                            API_REGISTROS + "/**"
+                    ).hasAnyRole(ROL_ADMIN, ROL_TECNICO)
 
-                    // Cualquier otra ruta requiere sesión iniciada
+                    // COMPROBANTES
+                    .requestMatchers(
+                            HttpMethod.GET,
+                            "/api/comprobantes/mis-comprobantes"
+                    ).hasRole(ROL_CLIENTE)
+
+                    .requestMatchers(
+                            HttpMethod.GET,
+                            "/api/comprobantes/*/pdf"
+                    ).hasAnyRole(ROL_ADMIN, ROL_CLIENTE)
+
+                    .requestMatchers(
+                            HttpMethod.GET,
+                            "/api/comprobantes/*"
+                    ).hasAnyRole(ROL_ADMIN, ROL_CLIENTE)
+
+                    .requestMatchers(
+                            HttpMethod.GET,
+                            "/api/detalles-comprobantes/comprobante/*"
+                    ).hasAnyRole(ROL_ADMIN, ROL_CLIENTE)
+
+                    .requestMatchers(
+                            "/api/comprobantes",
+                            "/api/comprobantes/**"
+                    ).hasRole(ROL_ADMIN)
+
+                    .requestMatchers(
+                            "/api/detalles-comprobantes",
+                            "/api/detalles-comprobantes/**"
+                    ).hasRole(ROL_ADMIN)
+
+                    // CUALQUIER OTRA RUTA REQUIERE AUTENTICACIÓN
                     .anyRequest().authenticated()
             )
 
